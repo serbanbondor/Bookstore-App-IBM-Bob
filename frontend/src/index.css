@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #121212;
+  --color-surface: #1c1c1e;
+  --color-surface-2: #262628;
+  --color-border: #333336;
+  --color-muted: #a1a1a6;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-link: #6ea8fe;
+  --color-success: #3ddc4f;
+  --color-danger: #ff6b6b;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: #f2f2f3;
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-primary text-white hover:bg-primary-hover;
+}
+@utility btn-secondary {
+  @apply btn bg-surface-2 text-neutral-200 hover:bg-neutral-700;
+}
+@utility btn-danger {
+  @apply btn border border-danger text-danger hover:bg-danger/10;
+}
+@utility field {
+  @apply w-full rounded-sm border border-transparent bg-surface-2 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-link;
+}
+@utility field-label {
+  @apply mb-1 block text-xs text-muted;
+}
+@utility link {
+  @apply text-link underline-offset-2 hover:underline;
+}

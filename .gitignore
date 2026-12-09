@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+coverage/
+
+# secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+
+# embedded dev database (contains local credentials)
+.pgdata/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# local reference material (course PDF)
+*.pdf

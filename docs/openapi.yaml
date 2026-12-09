@@ -1,0 +1,461 @@
+openapi: 3.0.3
+info:
+  title: Book Worm E-Bookstore API
+  version: 1.0.0
+  description: |
+    REST API for the Book Worm online bookstore. Amounts are integers in minor units (paise; 14900 = INR 149.00).
+    Authentication uses an opaque session token in an `httpOnly`, `SameSite=Strict` cookie (`bw_session`).
+servers:
+  - url: http://127.0.0.1:4000/api
+tags:
+  - name: Auth
+  - name: Catalogue
+  - name: Cart
+  - name: Checkout & Orders
+  - name: Account
+security: []
+paths:
+  /health:
+    get:
+      summary: Liveness and database check
+      responses:
+        '200': { description: OK }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account and start a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/UserEnvelope' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { description: Email already registered, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { $ref: '#/components/responses/TooMany' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in (rate limited)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/UserEnvelope' } } } }
+        '401': { description: Invalid email or password, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { $ref: '#/components/responses/TooMany' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: End the session
+      responses:
+        '204': { description: Logged out }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user (includes gift point balance)
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/UserEnvelope' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /categories:
+    get:
+      tags: [Catalogue]
+      summary: List product categories
+      responses:
+        '200': { description: OK }
+  /brands:
+    get:
+      tags: [Catalogue]
+      summary: List brands (publishers)
+      responses:
+        '200': { description: OK }
+  /writers:
+    get:
+      tags: [Catalogue]
+      summary: List writers
+      responses:
+        '200': { description: OK }
+  /books:
+    get:
+      tags: [Catalogue]
+      summary: Browse and filter books
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: Title or writer search }
+        - { name: category, in: query, schema: { type: string }, description: Category slug }
+        - { name: brand, in: query, schema: { type: integer } }
+        - { name: writer, in: query, schema: { type: integer } }
+        - { name: language, in: query, schema: { type: string } }
+        - { name: format, in: query, schema: { type: string, enum: [Paperback, Hardcover, eBook] } }
+        - { name: minPrice, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: maxPrice, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: sort, in: query, schema: { type: string, enum: [relevance, price_asc, price_desc, rating, newest], default: relevance } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 60, default: 24 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  books: { type: array, items: { $ref: '#/components/schemas/Book' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /shelves:
+    get:
+      tags: [Catalogue]
+      summary: Home shelves. Recommendations are based on order history when logged in.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recommended: { type: array, items: { $ref: '#/components/schemas/Book' } }
+                  bestsellers: { type: array, items: { $ref: '#/components/schemas/Book' } }
+                  newLaunches: { type: array, items: { $ref: '#/components/schemas/Book' } }
+  /books/{id}:
+    get:
+      tags: [Catalogue]
+      summary: Book detail with related reads
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  book: { $ref: '#/components/schemas/Book' }
+                  related: { type: array, items: { $ref: '#/components/schemas/Book' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /books/{id}/reviews:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Catalogue]
+      summary: List reviews
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Catalogue]
+      summary: Create or replace the current user's review
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating, body]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                body: { type: string, minLength: 1, maxLength: 100 }
+      responses:
+        '201': { description: Saved }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /cart:
+    get:
+      tags: [Cart]
+      summary: Current cart with pricing preview
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: couponCode, in: query, schema: { type: string } }
+        - { name: points, in: query, schema: { type: integer, minimum: 0 }, description: Gift points to redeem }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Cart' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /cart/items:
+    post:
+      tags: [Cart]
+      summary: Add a book (quantities merge, max 20)
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId]
+              properties:
+                bookId: { type: integer }
+                quantity: { type: integer, minimum: 1, maximum: 20, default: 1 }
+      responses:
+        '201': { description: Updated cart, content: { application/json: { schema: { $ref: '#/components/schemas/Cart' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /cart/items/{bookId}:
+    parameters: [{ name: bookId, in: path, required: true, schema: { type: integer } }]
+    put:
+      tags: [Cart]
+      summary: Set quantity
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 20 }
+      responses:
+        '200': { description: Updated cart, content: { application/json: { schema: { $ref: '#/components/schemas/Cart' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Cart]
+      summary: Remove from cart
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: Updated cart, content: { application/json: { schema: { $ref: '#/components/schemas/Cart' } } } }
+  /wishlist:
+    get:
+      tags: [Account]
+      summary: List wishlist
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: OK }
+  /wishlist/{bookId}:
+    parameters: [{ name: bookId, in: path, required: true, schema: { type: integer } }]
+    put:
+      tags: [Account]
+      summary: Add to wishlist (idempotent)
+      security: [{ sessionCookie: [] }]
+      responses:
+        '204': { description: Added }
+    delete:
+      tags: [Account]
+      summary: Remove from wishlist
+      security: [{ sessionCookie: [] }]
+      responses:
+        '204': { description: Removed }
+  /addresses:
+    get:
+      tags: [Account]
+      summary: Saved delivery addresses
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Account]
+      summary: Save a delivery address
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Address' } } }
+      responses:
+        '201': { description: Created }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /addresses/{id}:
+    delete:
+      tags: [Account]
+      summary: Delete a saved address
+      security: [{ sessionCookie: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '204': { description: Deleted }
+  /orders:
+    get:
+      tags: [Checkout & Orders]
+      summary: Order history (latest 50)
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Checkout & Orders]
+      summary: Place an order from the cart (address, coupon, gift points, payment)
+      description: |
+        Provide exactly one of `addressId` or `address`. Card numbers are validated (Luhn, expiry) and **never stored**;
+        only the last four digits and a gateway reference are kept. The simulated gateway declines test card `4000000000000002`.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CheckoutRequest' } } }
+      responses:
+        '201': { description: Order placed, content: { application/json: { schema: { type: object, properties: { order: { $ref: '#/components/schemas/Order' } } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '402': { description: Payment declined, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /orders/{id}:
+    get:
+      tags: [Checkout & Orders]
+      summary: Order detail
+      security: [{ sessionCookie: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /orders/{id}/cancel:
+    post:
+      tags: [Checkout & Orders]
+      summary: Cancel within 48 hours of purchase (restores redeemed gift points)
+      security: [{ sessionCookie: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Cancelled }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Already cancelled or 48-hour window closed (CANCEL_WINDOW_CLOSED), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /orders/{id}/buy-again:
+    post:
+      tags: [Checkout & Orders]
+      summary: Add the books of a previous order to the cart
+      security: [{ sessionCookie: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '204': { description: Added to cart }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: bw_session }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  responses:
+    BadRequest: { description: Validation failed, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unauthorized: { description: Authentication required, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Not found, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    TooMany: { description: Too many attempts, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: array, items: { type: object, properties: { path: { type: string }, message: { type: string } } } }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        name: { type: string }
+        giftPoints: { type: integer }
+    UserEnvelope:
+      type: object
+      properties:
+        user: { $ref: '#/components/schemas/User' }
+    Book:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        format: { type: string, enum: [Paperback, Hardcover, eBook] }
+        language: { type: string }
+        priceMinor: { type: integer }
+        tags: { type: array, items: { type: string } }
+        shelf: { type: string, enum: [regular, bestseller, new] }
+        deliveryDate: { type: string, format: date, description: Tentative delivery date }
+        copiesSold: { type: integer }
+        coverColor: { type: string }
+        coverAccent: { type: string }
+        rating: { type: number }
+        reviewCount: { type: integer }
+        writer: { type: object, properties: { id: { type: integer }, name: { type: string }, bio: { type: string } } }
+        brand: { type: object, properties: { id: { type: integer }, name: { type: string } } }
+        category: { type: object, properties: { id: { type: integer }, name: { type: string }, slug: { type: string } } }
+    Pricing:
+      type: object
+      properties:
+        subtotalMinor: { type: integer }
+        taxMinor: { type: integer }
+        deliveryMinor: { type: integer }
+        discountMinor: { type: integer }
+        pointsRedeemed: { type: integer }
+        pointsValueMinor: { type: integer }
+        totalMinor: { type: integer }
+        pointsEarned: { type: integer }
+        couponCode: { type: string, nullable: true }
+        couponError: { type: string }
+    Cart:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { type: object, properties: { quantity: { type: integer }, book: { $ref: '#/components/schemas/Book' } } }
+        pricing: { $ref: '#/components/schemas/Pricing' }
+        giftPoints: { type: integer }
+    Address:
+      type: object
+      required: [firstName, lastName, email, line1, city, state, pin, country, phoneCode, phone]
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string, format: email }
+        line1: { type: string }
+        line2: { type: string }
+        city: { type: string }
+        state: { type: string }
+        pin: { type: string, pattern: '^[0-9]{6}$' }
+        country: { type: string }
+        phoneCode: { type: string, pattern: '^\+[0-9]{1,4}$' }
+        phone: { type: string, pattern: '^[0-9]{7,12}$' }
+    Payment:
+      oneOf:
+        - type: object
+          required: [method, cardNumber, nameOnCard, cvv, expiryMonth, expiryYear]
+          properties:
+            method: { type: string, enum: [credit_card, debit_card] }
+            cardNumber: { type: string }
+            nameOnCard: { type: string }
+            cvv: { type: string }
+            expiryMonth: { type: integer, minimum: 1, maximum: 12 }
+            expiryYear: { type: integer }
+        - type: object
+          required: [method, upiId]
+          properties:
+            method: { type: string, enum: [upi] }
+            upiId: { type: string, example: name@bank }
+        - type: object
+          required: [method, provider]
+          properties:
+            method: { type: string, enum: [wallet] }
+            provider: { type: string, enum: [bookworm, paytm, phonepe] }
+    CheckoutRequest:
+      type: object
+      required: [payment]
+      properties:
+        addressId: { type: integer }
+        address: { $ref: '#/components/schemas/Address' }
+        saveAddress: { type: boolean, default: false }
+        couponCode: { type: string }
+        redeemPoints: { type: integer, minimum: 0, default: 0 }
+        payment: { $ref: '#/components/schemas/Payment' }
+    Order:
+      type: object
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [PLACED, CANCELLED] }
+        placedAt: { type: string, format: date-time }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+        cancellableUntil: { type: string, format: date-time, nullable: true }
+        canCancel: { type: boolean }
+        pricing: { $ref: '#/components/schemas/Pricing' }
+        payment: { type: object, properties: { method: { type: string }, reference: { type: string }, last4: { type: string, nullable: true } } }
+        address: { $ref: '#/components/schemas/Address' }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              quantity: { type: integer }
+              unitPriceMinor: { type: integer }
+              deliveryDate: { type: string, format: date }
+              book: { $ref: '#/components/schemas/Book' }
