@@ -59,7 +59,7 @@ export default function PaymentPage() {
     [state],
   );
 
-  useEffect(() => { document.title = 'Complete payment | Book Worm'; }, []);
+  useEffect(() => { document.title = 'Complete payment | Paper & Poetry'; }, []);
 
   if (!state || (!state.addressId && !state.address)) return <Navigate to="/checkout" replace />;
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -126,7 +126,7 @@ export default function PaymentPage() {
               <div>
                 <label htmlFor="wallet" className="field-label">Wallet</label>
                 <select id="wallet" className="field" value={form.provider} onChange={set('provider')} disabled={busy}>
-                  <option value="bookworm">Book Worm Wallet</option>
+                  <option value="bookworm">Paper & Poetry Wallet</option>
                   <option value="paytm">Paytm</option>
                   <option value="phonepe">PhonePe</option>
                 </select>

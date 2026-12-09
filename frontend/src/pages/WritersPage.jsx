@@ -18,7 +18,7 @@ export default function WritersPage() {
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-medium">{w.name}</h2>
-              <p className="line-clamp-3 text-xs text-muted">{w.bio || 'Author on Book Worm.'}</p>
+              <p className="line-clamp-3 text-xs text-muted">{w.bio || 'Author on Paper & Poetry.'}</p>
               <Link to={`/?writer=${w.id}`} className="link mt-1 inline-block text-xs">{w.bookCount} book{w.bookCount === 1 ? '' : 's'}</Link>
             </div>
           </li>

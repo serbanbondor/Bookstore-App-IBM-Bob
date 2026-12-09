@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Book Worm e-bookstore REST API",
+  "description": "Paper & Poetry e-bookstore REST API",
   "engines": {
     "node": ">=22"
   },

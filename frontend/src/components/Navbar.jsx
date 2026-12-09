@@ -16,7 +16,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-30 border-b border-border bg-bg">
       <div className="mx-auto flex h-12 max-w-7xl items-center gap-2 px-3">
         <Link to="/" className="flex items-center gap-2 pr-3 text-sm font-semibold">
-          <span aria-hidden="true">▤</span> Book Worm
+          <span aria-hidden="true">▤</span> Paper & Poetry
         </Link>
         <span className="hidden h-5 w-px bg-border sm:block" />
         <nav aria-label="Main" className="hidden items-center sm:flex">

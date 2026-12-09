@@ -38,7 +38,7 @@ export default function LoginPage({ mode = 'login' }) {
 
   return (
     <div className="mx-auto mt-8 max-w-sm rounded-sm border border-border bg-surface p-6">
-      <h1 className="mb-1 text-lg font-semibold">{isRegister ? 'Create your account' : 'Log in to Book Worm'}</h1>
+      <h1 className="mb-1 text-lg font-semibold">{isRegister ? 'Create your account' : 'Log in to Paper & Poetry'}</h1>
       <p className="mb-4 text-xs text-muted">
         {isRegister ? 'Join to buy books, track orders and earn gift points.' : 'Log in to see your recommendations and order history.'}
       </p>
@@ -70,7 +70,7 @@ export default function LoginPage({ mode = 'login' }) {
         {isRegister ? (
           <>Already have an account? <Link to="/login" state={location.state} className="link">Log in</Link></>
         ) : (
-          <>New to Book Worm? <Link to="/register" state={location.state} className="link">Create an account</Link></>
+          <>New to Paper & Poetry? <Link to="/register" state={location.state} className="link">Create an account</Link></>
         )}
       </p>
     </div>

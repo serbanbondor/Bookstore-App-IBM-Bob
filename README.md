@@ -1,4 +1,4 @@
-# Book Worm: online bookstore
+# Paper & Poetry: online bookstore
 
 A full-stack e-bookstore built from the capstone wireframes: browse by category and brand, view a book, add to cart, check out with an address, coupon and gift points, pay (card / UPI / wallet), see a purchase confirmation, then review order history with **Buy Again** and **cancel within 48 hours**.
 
