@@ -22,7 +22,7 @@ export async function resolveCoupon(db, code, subtotalMinor) {
   );
   if (!c) throw badRequest('Coupon is not valid');
   if (subtotalMinor < c.min_subtotal_minor) {
-    throw badRequest(`Coupon requires a minimum order of INR ${c.min_subtotal_minor / 100}`);
+    throw badRequest(`Coupon requires a minimum order of EUR ${(c.min_subtotal_minor / 100).toFixed(2)}`);
   }
   return { couponCode: c.code, discountMinor: c.discount_minor };
 }

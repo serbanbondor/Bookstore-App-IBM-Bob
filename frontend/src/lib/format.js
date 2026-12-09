@@ -1,7 +1,7 @@
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const eur = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
 
-/** Formats integer paise as INR, e.g. 14900 -> "₹149". */
-export const formatMoney = (minor) => inr.format(minor / 100);
+/** Formats integer euro cents as EUR, e.g. 1499 -> "€14.99". */
+export const formatMoney = (minor) => eur.format(minor / 100);
 
 /** "2026-07-21" -> "Tue, 21 Jul" (the date is shown as a calendar date, independent of time zone). */
 export function formatDelivery(isoDate) {

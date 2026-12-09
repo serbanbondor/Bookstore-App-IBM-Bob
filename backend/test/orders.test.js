@@ -16,16 +16,16 @@ const byTitle = (t) => books.find((b) => b.title === t);
 
 describe('pricing', () => {
   it('applies tax, delivery, coupon and points in order', () => {
-    const p = computePricing({ subtotalMinor: 50800, couponDiscountMinor: 10000, requestedPoints: 50, availablePoints: 250 });
-    expect(p.taxMinor).toBe(6096);
+    const p = computePricing({ subtotalMinor: 5080, couponDiscountMinor: 500, requestedPoints: 50, availablePoints: 250 });
+    expect(p.taxMinor).toBe(610);
     expect(p.deliveryMinor).toBe(0);
-    expect(p.discountMinor).toBe(10000);
+    expect(p.discountMinor).toBe(500);
     expect(p.pointsRedeemed).toBe(50);
-    expect(p.totalMinor).toBe(50800 + 6096 - 10000 - 5000);
+    expect(p.totalMinor).toBe(5080 + 610 - 500 - 500);
   });
   it('charges delivery below the free threshold and caps points at available balance', () => {
-    const p = computePricing({ subtotalMinor: 14900, requestedPoints: 999, availablePoints: 10 });
-    expect(p.deliveryMinor).toBe(4000);
+    const p = computePricing({ subtotalMinor: 1499, requestedPoints: 999, availablePoints: 10 });
+    expect(p.deliveryMinor).toBe(399);
     expect(p.pointsRedeemed).toBe(10);
   });
   it('never produces a negative total', () => {
@@ -85,7 +85,7 @@ describe('checkout', () => {
     expect(order.payment.last4).toBe('4242');
     expect(JSON.stringify(order)).not.toContain('4242 4242');
     expect(JSON.stringify(order)).not.toContain('"123"');
-    expect(order.pricing.subtotalMinor).toBe(14900 + 35900);
+    expect(order.pricing.subtotalMinor).toBe(599 + 1449);
     expect((await agent.get('/api/cart')).body.items).toHaveLength(0);
     expect((await agent.get('/api/addresses')).body.addresses).toHaveLength(1);
     const dump = await ctx.pool.query('SELECT row_to_json(o)::text AS t FROM orders o WHERE id = $1', [order.id]);
@@ -120,13 +120,13 @@ describe('checkout', () => {
 
   it('applies coupons and rejects invalid ones', async () => {
     const { agent } = await cartWithTwoBooks();
-    const pre = await agent.get('/api/cart?couponCode=WELCOME100');
-    expect(pre.body.pricing.discountMinor).toBe(10000);
+    const pre = await agent.get('/api/cart?couponCode=WELCOME5');
+    expect(pre.body.pricing.discountMinor).toBe(500);
     const bad = await agent.post('/api/orders').send({ address: validAddress, couponCode: 'NOPE', payment: cardPayment() });
     expect(bad.status).toBe(400);
-    const ok = await agent.post('/api/orders').send({ address: validAddress, couponCode: 'welcome100', payment: cardPayment() });
+    const ok = await agent.post('/api/orders').send({ address: validAddress, couponCode: 'welcome5', payment: cardPayment() });
     expect(ok.status).toBe(201);
-    expect(ok.body.order.pricing.discountMinor).toBe(10000);
+    expect(ok.body.order.pricing.discountMinor).toBe(500);
   });
 
   it('redeems gift points and earns new ones, and cancel reverses both', async () => {

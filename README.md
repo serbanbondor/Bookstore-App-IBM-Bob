@@ -28,14 +28,14 @@ A full-stack e-bookstore built from the capstone wireframes: browse by category 
 | 11 / 12. Payment and purchase confirmation; cancel within 48 hrs | `/confirmation/:id`; Cancel Order on `/orders` |
 | Footer on every page | `Footer` component |
 
-Also from the wireframes: search, language/format/price/sort filters, reviews (100 characters, 1-5 stars), wishlist, writers.
+Also from the wireframes: search, language/format/price/sort filters, reviews (100 characters, 1-5 stars), wishlist, writers. Prices are in euros (EUR); the catalogue includes English, French, German, Italian, Romanian and Spanish books.
 
 ## Run locally
 
 Prerequisites: Node.js 22 or newer. No separate database install is needed.
 
 ```bash
-# 1. API (starts an embedded PostgreSQL on 127.0.0.1, migrates, seeds 37 books) -> http://127.0.0.1:4000
+# 1. API (starts an embedded PostgreSQL on 127.0.0.1, migrates, seeds 47 books) -> http://127.0.0.1:4000
 cd backend
 npm install
 cp .env.example .env        # optional; set DEMO_USER_PASSWORD (12+ chars) to also get a demo user
@@ -52,10 +52,10 @@ With `DEMO_USER_PASSWORD` set, the seed creates `demo@bookworm.example` with a s
 To use your own PostgreSQL instead, set `DATABASE_URL` (use TLS) and run `npm start`, or `npm run db:migrate && npm run db:seed`.
 
 ### Demo payment gateway
-No real payment is made. Card numbers are validated (Luhn, expiry) and **never stored**: only the last four digits and a gateway reference are kept. Use card `4242 4242 4242 4242` for success and `4000 0000 0000 0002` to see a declined payment. Sample coupons: `WELCOME100` (₹100 off orders above ₹300), `READMORE50`.
+No real payment is made. Card numbers are validated (Luhn, expiry) and **never stored**: only the last four digits and a gateway reference are kept. Use card `4242 4242 4242 4242` for success and `4000 0000 0000 0002` to see a declined payment. Sample coupons: `WELCOME5` (€5 off orders above €15), `READMORE2` (€2 off).
 
 ### Pricing rules
-Subtotal + 12% tax + delivery (₹40, free from ₹299), minus coupon, minus gift points (1 point = ₹1). Earn 1 point per ₹100 paid. Cancelling returns redeemed points and removes earned ones.
+Subtotal + 12% tax + delivery (€3.99, free from €25), minus coupon, minus gift points (1 point = €0.10). Earn 1 point per €10 paid. Cancelling returns redeemed points and removes earned ones.
 
 ## Test and validate
 

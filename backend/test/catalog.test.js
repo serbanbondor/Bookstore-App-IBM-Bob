@@ -27,10 +27,14 @@ describe('catalogue', () => {
     const ebooks = await request(ctx.app).get('/api/books?format=eBook');
     expect(ebooks.body.books.every((b) => b.format === 'eBook')).toBe(true);
 
-    const cheap = await request(ctx.app).get('/api/books?maxPrice=15000&sort=price_asc');
-    expect(cheap.body.books.every((b) => b.priceMinor <= 15000)).toBe(true);
+    const cheap = await request(ctx.app).get('/api/books?maxPrice=1500&sort=price_asc');
+    expect(cheap.body.books.every((b) => b.priceMinor <= 1500)).toBe(true);
     const prices = cheap.body.books.map((b) => b.priceMinor);
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
+
+    const french = await request(ctx.app).get('/api/books?language=French');
+    expect(french.body.books.length).toBeGreaterThan(0);
+    expect(french.body.books.every((b) => b.language === 'French')).toBe(true);
 
     const search = await request(ctx.app).get('/api/books?q=minimalism');
     expect(search.body.books.map((b) => b.title)).toContain('Joy of Minimalism');

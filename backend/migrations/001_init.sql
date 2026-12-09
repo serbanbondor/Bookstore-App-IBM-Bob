@@ -1,5 +1,5 @@
--- Book Worm e-bookstore: initial schema (PostgreSQL)
--- Monetary values are stored in minor units (paise): 14900 = INR 149.00
+-- Paper & Poetry e-bookstore: initial schema (PostgreSQL)
+-- Monetary values are stored in minor units (euro cents): 1499 = EUR 14.99
 
 CREATE TABLE users (
   id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

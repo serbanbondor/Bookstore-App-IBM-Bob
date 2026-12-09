@@ -10,7 +10,7 @@ import LoginPage from '../src/pages/LoginPage.jsx';
 import RequireAuth from '../src/components/RequireAuth.jsx';
 
 const book = (id, title) => ({
-  id, title, description: 'A great read', format: 'Paperback', language: 'English', priceMinor: 14900, tags: ['Non-fiction', 'Self Help'],
+  id, title, description: 'A great read', format: 'Paperback', language: 'English', priceMinor: 1499, tags: ['Non-fiction', 'Self Help'],
   shelf: 'new', deliveryDate: '2026-07-21', copiesSold: 10, coverColor: '#f4c430', coverAccent: '#111111', rating: 4, reviewCount: 1,
   writer: { id: 1, name: 'Daniel Reed' }, brand: { id: 1, name: 'ABC' }, category: { id: 1, name: 'Self-help', slug: 'self-help' },
 });

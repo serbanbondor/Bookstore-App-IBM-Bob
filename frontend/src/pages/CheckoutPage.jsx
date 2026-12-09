@@ -198,7 +198,7 @@ export default function CheckoutPage() {
               id="points" type="number" min="0" max={user?.giftPoints ?? 0} className="field mt-1" value={points}
               onChange={(e) => setPoints(Math.max(0, Math.min(user?.giftPoints ?? 0, Number.parseInt(e.target.value || '0', 10) || 0)))}
             />
-            <p className="mt-1 text-[0.7rem] text-muted">1 point = ₹1 off. Points are applied after tax and coupon.</p>
+            <p className="mt-1 text-[0.7rem] text-muted">1 point = €0.10 off. Points are applied after tax and coupon.</p>
           </div>
 
           <button type="button" className="btn-primary mt-4 w-full" onClick={onPayNow} disabled={pricingBusy || preview.loading}>Pay Now</button>

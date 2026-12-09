@@ -26,16 +26,16 @@ export async function seedCatalogue(pool) {
       await db.query('INSERT INTO writers (name, bio) VALUES ($1, $2)', [writer, writerBios[writer] ?? '']);
     }
     for (const b of books) {
-      const [title, writer, category, publisher, format, price, tags, shelf, cover, accent, description] = b;
+      const [title, writer, category, publisher, format, price, tags, shelf, cover, accent, description, language = 'English'] = b;
       await db.query(
-        `INSERT INTO books (title, writer_id, brand_id, category_id, description, format, price_minor, tags, shelf,
+        `INSERT INTO books (title, writer_id, brand_id, category_id, description, format, language, price_minor, tags, shelf,
                             delivery_days, copies_sold, cover_color, cover_accent)
          VALUES ($1,
                  (SELECT id FROM writers WHERE name = $2),
                  (SELECT id FROM brands WHERE name = $3),
                  (SELECT id FROM categories WHERE name = $4),
-                 $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
-        [title, writer, publisher, category, description, format, price * 100, tags, shelf,
+                 $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+        [title, writer, publisher, category, description, format, language, Math.round(price * 100), tags, shelf,
           format === 'eBook' ? 0 : 3 + (title.length % 3), 20 + ((title.length * 37) % 180), cover, accent],
       );
     }

@@ -12,12 +12,12 @@ export const config = {
   demoUserPassword: env.DEMO_USER_PASSWORD ?? '',
   sessionTtlMs: 8 * 60 * 60 * 1000,
   cookieName: 'bw_session',
-  // Pricing rules (minor units = paise)
+  // Pricing rules (minor units = euro cents)
   taxRate: 0.12,
-  freeDeliveryThresholdMinor: 29900,
-  deliveryChargeMinor: 4000,
-  pointValueMinor: 100, // 1 gift point = INR 1
-  pointsEarnedPerMinor: 10000, // 1 point earned per INR 100 paid
+  freeDeliveryThresholdMinor: 2500,
+  deliveryChargeMinor: 399,
+  pointValueMinor: 10, // 1 gift point = EUR 0.10
+  pointsEarnedPerMinor: 1000, // 1 point earned per EUR 10 paid
   cancelWindowMs: 48 * 60 * 60 * 1000,
 };
 

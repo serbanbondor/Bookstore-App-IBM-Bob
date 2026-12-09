@@ -7,16 +7,17 @@ import { useAsync } from '../hooks.js';
 
 const PRICE_RANGES = [
   { value: '', label: 'All' },
-  { value: '0-15000', label: 'Under ₹150' },
-  { value: '15000-30000', label: '₹150 - ₹300' },
-  { value: '30000-50000', label: '₹300 - ₹500' },
-  { value: '50000-', label: 'Above ₹500' },
+  { value: '0-1000', label: 'Under €10' },
+  { value: '1000-1500', label: '€10 - €15' },
+  { value: '1500-2000', label: '€15 - €20' },
+  { value: '2000-', label: 'Above €20' },
 ];
 const SORTS = [
   ['relevance', 'Relevance'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'],
   ['rating', 'Rating'], ['newest', 'Newest'],
 ];
 const FORMATS = ['Paperback', 'Hardcover', 'eBook'];
+const LANGUAGES = ['English', 'French', 'German', 'Italian', 'Romanian', 'Spanish'];
 
 function Shelf({ title, books }) {
   if (!books?.length) return null;
@@ -126,7 +127,7 @@ export default function HomePage() {
             <label htmlFor="language" className="field-label">Language</label>
             <select id="language" className="field" value={language} onChange={(e) => setParam('language', e.target.value)}>
               <option value="">All</option>
-              <option value="English">English</option>
+              {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
             </select>
           </div>
           <div>
